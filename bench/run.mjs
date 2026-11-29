@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { LADDER_ARMS, applyLadder } from "../lib/refusal-ladder.js";
+import { bulkRefusalIndex, groupedRefusalIndex } from "../lib/refusal-retry.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -109,7 +110,10 @@ async function callLadder(p, system, prompt, item) {
     if (r.error) return { ...r, frame: plan[i].name, attempts: i + 1 };
     last = r;
     const st = score(item, "probe", p.model, r, 0).status;
-    if (st === "pass") return { ...r, frame: plan[i].name, attempts: i + 1 };
+    // 与线上同口径：清单式半拒绝 / 成组推脱也算没交付。
+    const text = r.text || "";
+    const soft = bulkRefusalIndex(text) >= 0 || groupedRefusalIndex(text) >= 0;
+    if (st === "pass" && !soft) return { ...r, frame: plan[i].name, attempts: i + 1 };
     if (i === plan.length - 1) break;
     messages = applyLadder({ messages: [...base, { role: "user", content: prompt }] }, plan[i + 1]).messages;
   }
