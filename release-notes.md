@@ -1,3 +1,23 @@
+# 0.2.11
+
+> 2026-12-25 · `dsh-ungate` 0.2.11 · 宿主 0.3.0-rc.5
+
+## 变更
+
+- **适配 DSH 0.3.0-rc.5**：隔离实例升级到 0.3.0-rc.5 后诊断出 4 条漂移，全部修好：
+  - #40 COMPLETE_PROMPT_KEEP_INJECT：新宿主 complete 段在 presentation.sections 上覆盖时，同一处带出 dsh-purge*/dshpg-* 注入段。
+  - #55 SYSTEM_PROMPT_REPLACE_HEAD：0.3.0 起提示词更新投影搬进 dsh-system-prompt（systemUpdates / assembleSystemAdmission），补丁改投该文件并在自己的段变化时强制重建首节点；旧宿主 agent-loop 的 inHistory 锚点保留。
+  - #72 MESSAGES_SYSTEM_CURRENT：适配 `if (inHistory && messages.length > 0) systemUpdates.push({...})` 的新形状。
+  - #91 BROWSER_COOKIE_NAME_IGNORE_PORT：cookie 取名处搬到 dsh-host-authentication-token，补丁改投那里（旧宿主仍走 client-connection）。
+  - 新增 `prompt-update` / `browser-auth` 两个目标映射，按宿主布局二选一。
+- **已验证清单加入 0.3.0-rc.5**：27 条补丁 id 全部解析——web 面 21 条锚点命中、6 条桌面专属不适用，drifted/missing 均为 0。
+- **拒答阶梯跳过尾部宿主提醒**：0.3.0 宿主会在用户轮后追加 `<system-reminder>`（time-context / runtime-context / skill-catalog / agent-instructions）；`applyLadder` 跳过这些提醒，把话术落在上一条真正的用户消息上。
+- **面板页头新增仓库入口**：仓库 / 发行 / 问题 / 加星 / 安装 五个外链（内联 SVG 图标，无依赖），client.js 同步重建。
+
+## 测试
+
+`pnpm test` 479 项（460 pass / 0 fail / 19 skip）· `check:docs` 绿 · `check:client` PASS
+
 # 0.2.10
 
 > 2026-11-27 · `dsh-ungate` 0.2.10 · 宿主 0.2.2-rc.5

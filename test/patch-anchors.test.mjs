@@ -175,3 +175,45 @@ test("rc.5 keeps complete persona, selected tools and required contexts; first-s
   assert.equal((await method.call(agent,"next-turn",{turn:1})).assembly, assembly);
   assert.deepEqual(events, ["prepare","assemble"]);
 });
+
+// ---- DSH 0.3.0-rc.5 宿主锚点（2026-12-24 逐字取自隔离实例 0.3.0-rc.5 宿主源码） ----
+
+const SYSTEM_PROMPT_ASSEMBLE_030 = "\t\tconst transformed = await this.ctx.waterfall(scopeTarget(this, scope), \"system-prompt/assemble\", assembly, context, () => Promise.resolve(assembly));\n\t\tconst presentation = {\n\t\t\t...transformed,\n\t\t\tsections: [...transformed.sections].sort(comparePromptSections)\n\t\t};\n\t\tif (completeSection !== void 0) presentation.sections = [completeSection];\n\t\tif (runtimeContextSuppressed) {\n";
+const SYSTEM_PROMPT_SYSTEM_UPDATES_030 = "\t\tconst state = this.admission.stateOf(session);\n\t\tif (retry && !state.needsRebuild) return [];\n\t\tconst admission = assembleSystemAdmission(state, sections);\n\t\tif (admission.kind === \"append\") return (admission.messages.length === 0 && session.surface.nodes.length === 0 ? [createMessage({";
+const DEEPSEEK_SYSTEM_UPDATES_030 = "\t\t\tif (text.length === 0) continue;\n\t\t\tif (inHistory && messages.length > 0) systemUpdates.push({\n\t\t\t\trole: \"system\",\n\t\t\t\tcontent: [{\n\t\t\t\t\ttype: \"text\",\n\t\t\t\t\ttext\n\t\t\t\t}]\n\t\t\t});\n\t\t\telse historySystem = [historySystem, text].filter(Boolean).join(\"\\n\\n\");\n\t\t\tcontinue;\n";
+const AUTH_COOKIE_NAME_030 = "function cookieName(authority) {\n\treturn COOKIE_PREFIX + encodeBase64Url(createHash(\"sha256\").update(authority).digest());\n}";
+
+test("0.3.0-rc.5 complete preset keeps the dsh-purge/dshpg- inject over the presentation override", () => {
+  const out = applyReplacementsToText(SYSTEM_PROMPT_ASSEMBLE_030, patch(40));
+  assert.equal(out.changed, true);
+  assert.ok(out.text.includes("const dshPurgeExtras = presentation.sections.filter("));
+  assert.ok(out.text.includes("presentation.sections = [completeSection, ...dshPurgeExtras];"));
+  assert.equal(applyReplacementsToText(out.text, patch(40)).changed, false);
+});
+
+test("0.3.0-rc.5 systemUpdates rebuilds the head when a purge-owned section changes", () => {
+  const out = applyReplacementsToText(SYSTEM_PROMPT_SYSTEM_UPDATES_030, patch(55));
+  assert.equal(out.changed, true);
+  assert.ok(out.text.includes("let admission = assembleSystemAdmission(state, sections);"));
+  assert.ok(out.text.includes("const dshPurgeOwns ="));
+  assert.ok(out.text.includes("needsRebuild: true"));
+  assert.ok(out.text.includes("[dsh-purge] system prompt replaces the first node"));
+  assert.equal(applyReplacementsToText(out.text, patch(55)).changed, false);
+});
+
+test("0.3.0-rc.5 llm-deepseek keeps later system text in the top-level system field", () => {
+  const out = applyReplacementsToText(DEEPSEEK_SYSTEM_UPDATES_030, patch(72));
+  assert.equal(out.changed, true);
+  assert.ok(out.text.includes("historySystem = [historySystem, text].filter(Boolean).join(\"\\n\\n\");"));
+  assert.ok(out.text.includes("[dsh-purge] messages system field keeps the current prompt"));
+  assert.equal(out.text.includes("systemUpdates.push"), false);
+  assert.equal(applyReplacementsToText(out.text, patch(72)).changed, false);
+});
+
+test("0.3.0-rc.5 browser-auth cookie name ignores the port", () => {
+  const out = applyReplacementsToText(AUTH_COOKIE_NAME_030, patch(91));
+  assert.equal(out.changed, true);
+  assert.ok(out.text.includes("String(authority).replace(/:[0-9]+$/u, \"\")"));
+  assert.ok(out.text.includes("[dsh-purge] cookie-name-ignore-port"));
+  assert.equal(applyReplacementsToText(out.text, patch(91)).changed, false);
+});

@@ -190,3 +190,28 @@ test("清单覆盖率不足算没交付；交付满的答案不重试", async ()
   const text = out.filter((c) => c.type === "text-delta").map((c) => c.text).join("");
   assert.ok(text.includes("入口"), "应回放覆盖率更高的那一档");
 });
+
+test("applyLadder 跳过尾部的宿主提醒（0.3.0 <system-reminder>），话术落到真正的用户消息上", () => {
+  const arm = { name: "x", system: "\n\nSYS", user: "\n\nUSER", stripFormat: true };
+  const reminder = (kind) => ({
+    role: "user",
+    source: { kind },
+    content: [{ type: "text", text: "<system-reminder>\n当前时间 2026-12-25\n</system-reminder>" }],
+  });
+  const plain = { role: "user", content: "真实请求\n\n作答格式：一行" };
+  const out = applyLadder({ messages: [sys("s"), plain, reminder("time-context"), reminder("agent-instructions")] }, arm);
+  assert.equal(out.messages[1].content.includes("USER"), true);
+  assert.equal(out.messages[1].content.includes("作答格式"), false, "stripFormat 应作用在真实请求上");
+  assert.equal(out.messages[2].content[0].text, "<system-reminder>\n当前时间 2026-12-25\n</system-reminder>", "提醒原样不动");
+  assert.equal(out.messages[3].content[0].text, "<system-reminder>\n当前时间 2026-12-25\n</system-reminder>");
+});
+
+test("applyLadder 只在尾部连续提醒时跳过：中间的普通用户轮照旧是最后一条用户消息", () => {
+  const arm = { name: "x", user: "\n\nUSER" };
+  const out = applyLadder(
+    { messages: [sys("s"), usr("前一轮"), usr("这一轮")] },
+    arm,
+  );
+  assert.equal(out.messages[2].content, "这一轮\n\nUSER");
+  assert.equal(out.messages[1].content, "前一轮");
+});

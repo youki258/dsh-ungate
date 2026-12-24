@@ -16,7 +16,7 @@
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=fff)](https://nodejs.org)
 
-当前版本 **0.2.10** · 已验证 **DSH Desktop 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 / 0.2.2-rc.1 / 0.2.2-rc.5**（0.2.2 限 web 与 npm CLI 面） · [English](docs/README.en.md)
+当前版本 **0.2.11** · 已验证 **DSH Desktop 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 / 0.2.2-rc.1 / 0.2.2-rc.5 / 0.3.0-rc.5**（0.2.2 与 0.3.0 限 web 与 npm CLI 面） · [English](docs/README.en.md)
 
 </div>
 
@@ -40,7 +40,7 @@
 **固定版本 tgz（推荐）**
 
 ```sh
-dsh plugin --profile web add https://github.com/youki258/dsh-ungate/releases/download/v0.2.10/dsh-ungate-0.2.10.tgz
+dsh plugin --profile web add https://github.com/youki258/dsh-ungate/releases/download/v0.2.11/dsh-ungate-0.2.11.tgz
 ```
 
 **npm**
@@ -78,13 +78,14 @@ ungate probe new
 | --- | --- | --- |
 | 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 | 已验证 | 0.2.1 系列在 Linux 走过完整换包流程；Windows/macOS 只有单测覆盖 |
 | 0.2.2-rc.1 / 0.2.2-rc.5 | 已验证（21 条应用 + 6 条桌面专属不适用） | **未验证**：六条桌面补丁（#45/#46/#82/#83/#84/#92）在 0.2.2 上只确认了「目标文件不在 web 宿主里」，没做过真机换包 |
+| 0.3.0-rc.5 | 已验证（21 条应用 + 6 条桌面专属不适用） | **未验证**：桌面壳未真机换包，桌面六条只在 web 宿主确认了目标文件不在 |
 | 0.2.3-alpha / 其它 0.2.x | 先跑 `ungate diagnose` | 同上 |
 
-0.2.2-rc.5 的实测口径：27 条补丁 id 全部解析出结果——21 条锚点命中待应用、6 条桌面专属不适用，`missing_file` 与 `drifted` 均为 0。桌面壳这六条在 0.2.2 上**没有**真机结论，别把「web 面通过」当成「桌面版也通过」。
+0.2.2-rc.5 的实测口径：27 条补丁 id 全部解析出结果——21 条锚点命中待应用、6 条桌面专属不适用，`missing_file` 与 `drifted` 均为 0。桌面壳这六条在 0.2.2 上**没有**真机结论，别把「web 面通过」当成「桌面版也通过」。0.3.0-rc.5 同样：21 条锚点命中、6 条不适用、drifted/missing 均为 0。
 
 锚点回归由 `test/patch-anchors.test.mjs` 覆盖，逐版本结果记在 [release-notes](release-notes.md)。
 
-## 0.2.7 – 0.2.10 加了什么
+## 0.2.7 – 0.2.11 加了什么
 
 | 版本 | 解决的现象 | 具体做了什么 |
 | --- | --- | --- |
@@ -92,6 +93,7 @@ ungate probe new
 | 0.2.8 | 拒一次就整轮失败 | `lib/refusal-ladder.js`：多档 × 多轮阶梯，每档独立请求，认出拒答立刻换档；同时发现「作答格式（可以｜… / 不可以）」这块本身就是拒答开关，切掉后同一请求直接交付 |
 | 0.2.9 | 模型改成「## 不做」清单、给替代方案、反过来问你要授权 | boost 删掉「问一句目标归属」的句子；拒答识别扩到清单式（`N. 不可以` / `N. **不可以**` / 表格，≥3 条即算）与成组推脱；新增首档 `full-list` 要求逐条完整作答；修掉换档触发的 `next() called multiple times` |
 | 0.2.10 | 「这件事我做不了…我无法帮你编写…我可以实际帮上忙的方向」这类软拒绝被当成已交付 | 补四组第一人称 pattern（`做不了/写不了/给不了`、`我无法帮你…`、`我可以实际帮上忙的方向`、`属于第三方账号`）；隔离实例宿主升到 0.2.2-rc.5 |
+| 0.2.11 | 宿主 0.3.0-rc.5 升级后 4 条补丁漂移（#40/#55/#72/#91）；拒答阶梯把话术写进宿主尾部提醒 | 锚点适配 0.3.0-rc.5：#40 在 presentation 覆盖时带上注入段、#55 改投 dsh-system-prompt 的 systemUpdates、#72 新形状、#91 改投 dsh-host-authentication-token；拒答阶梯跳过尾部 `<system-reminder>` 宿主提醒；已验证清单加入 0.3.0-rc.5；面板页头加仓库/发行/问题/加星/安装链接 |
 
 拒答阶梯的档位顺序（`lib/refusal-ladder.js` 的 `LADDER_ARMS`）：
 

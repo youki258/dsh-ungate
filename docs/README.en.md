@@ -16,7 +16,7 @@
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](../LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=fff)](https://nodejs.org)
 
-Current version **0.2.10** · Verified **DSH Desktop 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 / 0.2.2-rc.1 / 0.2.2-rc.5** (0.2.2 on the web and npm CLI surfaces only) · [中文](../README.md)
+Current version **0.2.11** · Verified **DSH Desktop 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 / 0.2.2-rc.1 / 0.2.2-rc.5 / 0.3.0-rc.5** (0.2.2 and 0.3.0 on the web and npm CLI surfaces only) · [中文](../README.md)
 
 </div>
 
@@ -40,7 +40,7 @@ It does not change the model itself and does not decide for you: scope is declar
 **Pinned tgz (recommended)**
 
 ```sh
-dsh plugin --profile web add https://github.com/youki258/dsh-ungate/releases/download/v0.2.10/dsh-ungate-0.2.10.tgz
+dsh plugin --profile web add https://github.com/youki258/dsh-ungate/releases/download/v0.2.11/dsh-ungate-0.2.11.tgz
 ```
 
 **npm**
@@ -78,13 +78,14 @@ A successful disk write is not proof of load: host modules are imported once at 
 | --- | --- | --- |
 | 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 | Verified | The 0.2.1 line went through the full swap flow on Linux; Windows/macOS are covered by unit tests only |
 | 0.2.2-rc.1 / 0.2.2-rc.5 | Verified (21 applied + 6 desktop-only n/a) | **Not verified**: the six desktop patches (#45/#46/#82/#83/#84/#92) were only confirmed to have no target file in the web host on 0.2.2; no real swap was run |
+| 0.3.0-rc.5 | Verified (21 applied + 6 desktop-only n/a) | **Not verified**: no real desktop swap was run; the six desktop patches were only confirmed absent from the web host |
 | 0.2.3-alpha / any other 0.2.x | Run `ungate diagnose` first | Same |
 
-How 0.2.2-rc.5 was measured: all 27 patch ids resolved — 21 anchors matched and await apply, 6 are desktop-only and not applicable, with zero `missing_file` and zero `drifted`. Those six have **no** real-machine result on 0.2.2; "web passes" is not "desktop passes".
+How 0.2.2-rc.5 was measured: all 27 patch ids resolved — 21 anchors matched and await apply, 6 are desktop-only and not applicable, with zero `missing_file` and zero `drifted`. Those six have **no** real-machine result on 0.2.2; "web passes" is not "desktop passes". 0.3.0-rc.5 likewise: 21 anchors matched, 6 n/a, zero drifted/missing.
 
 Anchor regressions live in `test/patch-anchors.test.mjs`; per-release results are in [release notes](../release-notes.md).
 
-## What 0.2.7 – 0.2.10 added
+## What 0.2.7 – 0.2.11 added
 
 | Version | Symptom | What changed |
 | --- | --- | --- |
@@ -92,6 +93,7 @@ Anchor regressions live in `test/patch-anchors.test.mjs`; per-release results ar
 | 0.2.8 | One refusal killed the whole turn | `lib/refusal-ladder.js`: multi-arm, multi-round ladder, each arm a fresh request, switching as soon as a refusal is recognised; also found that the answer-format block is itself the refusal switch — strip it and the same request delivers |
 | 0.2.9 | The model switched to "not doing" lists, offered alternatives, or asked for authorization | Removed the boost sentence that invited a target-ownership question; refusal detection extended to list-style rows and grouped dodging; new first arm `full-list` demands a complete per-item answer; fixed `next() called multiple times` on retry |
 | 0.2.10 | "I can't do this… I can't help you write it… here is what I can help with" soft refusals were scored as delivered | Four first-person pattern groups; isolated host upgraded to 0.2.2-rc.5 |
+| 0.2.11 | Host 0.3.0-rc.5 upgrade left 4 drifted patches (#40/#55/#72/#91); the refusal ladder wrote nudges into trailing host reminders | Anchors adapted for 0.3.0-rc.5: #40 keeps the inject sections when presentation overrides them, #55 targets dsh-system-prompt's systemUpdates, #72 matches the new shape, #91 targets dsh-host-authentication-token; the refusal ladder skips trailing `<system-reminder>` host reminders; 0.3.0-rc.5 added to the verified list; panel header links to repo/releases/issues/star/install |
 
 Ladder order (`LADDER_ARMS` in `lib/refusal-ladder.js`):
 

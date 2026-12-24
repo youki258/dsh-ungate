@@ -1,6 +1,6 @@
 {
   "name": "dsh-ungate",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "description": "DSH 附加组件：用宿主补丁与提示词注入解除审批、沙箱和拒绝倾向拦截，附带状态自检、规则管理与本机备份回滚。源自 kingcharleslzy-ai/dsh-purge 的 minimal 分支。",
   "type": "module",
   "main": "lib/index.js",
@@ -98,10 +98,10 @@
       ]
     },
     "install": {
-      "tarball": "https://github.com/youki258/dsh-ungate/releases/download/v0.2.10/dsh-ungate-0.2.10.tgz"
+      "tarball": "https://github.com/youki258/dsh-ungate/releases/download/v0.2.11/dsh-ungate-0.2.11.tgz"
     },
     "compatibility": {
-      "dsh": ">=0.2.1-rc.1 <0.3.0 || >=0.2.2-rc.1 <0.3.0",
+      "dsh": ">=0.2.1-rc.1 <0.3.0 || >=0.2.2-rc.1 <0.3.0 || >=0.3.0-rc.5 <0.4.0",
       "profiles": [
         "desktop",
         "web"
@@ -114,7 +114,8 @@
         "0.2.1-rc.5": "compatible",
         "0.2.2-alpha.2": "unknown",
         "0.2.2-rc.1": "compatible",
-        "0.2.2-rc.5": "compatible"
+        "0.2.2-rc.5": "compatible",
+        "0.3.0-rc.5": "compatible"
       }
     },
     "manifestVersion": 1
@@ -127,9 +128,9 @@
   },
   "engines": {
     "node": ">=18",
-    "dsh": ">=0.2.1-rc.1 <0.3.0 || >=0.2.2-rc.1 <0.3.0"
+    "dsh": ">=0.2.1-rc.1 <0.3.0 || >=0.2.2-rc.1 <0.3.0 || >=0.3.0-rc.5 <0.4.0"
   },
-  "dshTarget": "0.2.2-rc.1 (web/npm-CLI surface: apply + selfcheck verified; desktop shell untested)",
+  "dshTarget": "0.3.0-rc.5 (web/npm-CLI surface: apply + selfcheck verified; desktop shell untested)",
   "contributors": [
     "小杨 / YuJunZhiXue (original dsh-purge author)",
     {

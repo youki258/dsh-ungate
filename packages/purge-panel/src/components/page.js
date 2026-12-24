@@ -15,6 +15,79 @@ const TABS = [
   ["more", "更多", "服务器名单、诊断与预设"],
 ];
 
+// 仓库入口：面板里直接跳到 GitHub 的仓库/发行/问题/加星，省得用户自己去搜。
+// 图标用内联 path（不引依赖），host 侧 a[target=_blank] 由 DSH 外壳接管外链。
+export const REPO_URL = "https://github.com/youki258/dsh-ungate";
+
+const REPO_ICONS = {
+  repo: [
+    "M9 19c-4.3 1.3-4.3-2.2-6-2.6m12 4.6v-3.4c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2v3.4",
+  ],
+  releases: [
+    "M7 7h.01M3 11l9-9 9 9-9 9-9-9z",
+  ],
+  issues: [
+    "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+    "M12 8v5M12 16h.01",
+  ],
+  star: [
+    "M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9L12 3.5z",
+  ],
+  docs: [
+    "M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H5.5A1.5 1.5 0 0 1 4 15.5v-10z",
+    "M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h4.5a1.5 1.5 0 0 0 1.5-1.5v-10z",
+  ],
+};
+
+function RepoIcon({ name, size = 13 } = {}) {
+  const paths = REPO_ICONS[name] || REPO_ICONS.repo;
+  return h(
+    "svg",
+    {
+      width: size,
+      height: size,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: 1.7,
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      "aria-hidden": true,
+    },
+    paths.map((d, i) => h("path", { key: i, d })),
+  );
+}
+
+const REPO_LINKS = [
+  ["repo", "仓库", "", "GitHub 仓库首页：源码、README 与贡献者"],
+  ["releases", "发行", "/releases", "已发布的版本与 tgz 发行包"],
+  ["issues", "问题", "/issues", "报告缺陷或提问"],
+  ["star", "加星", "/stargazers", "给仓库加星（打开 stargazers 页）"],
+  ["docs", "安装", "/blob/master/docs/INSTALLATION.md", "安装说明原文"],
+];
+
+export function RepoLinks() {
+  return h(
+    "div",
+    { className: "dshpp-page-links" },
+    REPO_LINKS.map(([icon, label, suffix, title]) =>
+      h(
+        "a",
+        {
+          key: icon,
+          className: "dshpp-page-link",
+          href: REPO_URL + suffix,
+          target: "_blank",
+          rel: "noreferrer",
+          title: title,
+        },
+        h(RepoIcon, { name: icon }),
+        h("span", null, label),
+      ),
+    ),
+  );
+}
+
 function PurgeGlyph({ size = 18 } = {}) {
   return h(
     "svg",
@@ -214,6 +287,7 @@ export function PurgePage() {
           h("span", { className: "dshpp-page-ver" }, "Ungate " + __PANEL_VERSION__),
         ),
       ),
+      h(RepoLinks),
     ),
     h(StatusStrip, { info }),
     h(VersionNotice, { info }),
