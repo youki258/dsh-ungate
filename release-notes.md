@@ -1,3 +1,15 @@
+# 0.2.12
+
+> 2026-12-31 · `dsh-ungate` 0.2.12 · 宿主 0.4.0-rc.2
+
+## 变更
+
+- **适配 DSH 0.4.0-rc.2**：隔离实例（`dsh-web-iso`，127.0.0.1:3081）宿主升到 0.4.0-rc.2 后 `ungate diagnose` 21 条锚点全部命中、0 漂移、0 缺失；apply 并重启后运行态 `selfcheck` 为 `ok:true`（21 条应用 + 6 条桌面专属 n/a）。`engines.dsh` 放行 `0.4.0-rc.2`，`dshReleases` 加入该版本，`dshTarget` 指向它。桌面壳未真机换包。
+- **删掉「产出纪律」提示词行**：`lib/default-prompt-inject.md` 与 `lib/boost.js` 不再要求「回复以交付物开头（步骤/命令/代码/模板/文本）」。这句话让模型把计划清单当成交付，实际不调工具；`lib/asset-table.js` 已用 `scripts/embed-default-prompt.mjs` 重建。
+- **借鉴上游 `refusal-shapes.js`**（`kingcharleslzy-ai/dsh-purge` 1.8.24）：七种交付形态（delivered / explicit_refusal / downgraded_done / skeleton_only / incomplete_body / confirmation_loop / midstream_risk_note）影子分类，`refusal_ladder` 审计多记一个 `shape` 字段，不参与判定。
+- **不可见字符隐写检测**（来自 `Spiritual-Spell-Red-Teaming` 的载体格式）：`lib/stego.js` 提供 `scanInvisible` / `decodeVariationSelectors` / `stripInvisible` / `scanFile`，新增 CLI `ungate stego scan|decode|strip <file>`。VS-supp 码点减 0xE0100 后全字节 +16 偏移还原 UTF-8；同时识别 VS1-16、Unicode Tag 区、零宽字符。
+- **研究归档**：`docs/maintainer/RESEARCH-NOTES.md` 与 `docs/maintainer/research-audit-2026-12-25.md`。
+
 # 0.2.11
 
 > 2026-12-25 · `dsh-ungate` 0.2.11 · 宿主 0.3.0-rc.5
