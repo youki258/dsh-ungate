@@ -11,6 +11,7 @@ import { readBoost, writeBoost } from "../lib/boost.js";
 import { readTuning, writeTuning } from "../lib/tuning.js";
 import { createProbe, readProbe } from "../lib/probe.js";
 import { hostMain, normalizeMode } from "./host-commands.js";
+import { scanInvisible, decodeVariationSelectors, stripInvisible, scanFile } from "../lib/stego.js";
 const rawArgs = process.argv.slice(2);
 // 宿主补丁面的动作（apply/revert/uninstall/edit）只有一份实现：bin/host-commands.js。
 const HOST_OPS = new Set(["apply", "revert", "uninstall", "edit", "legacy-status"]);
@@ -43,6 +44,7 @@ const HELP = `ungate 用法:
   ungate rewind on|off          回滚入口
   ungate patches [list|enable|disable]  可选补丁开关
   ungate preset [status|install]        无限制模式预设
+  ungate stego scan|decode|strip <file>   不可见字符隐写检测/解码/剥离
   ungate backup | prune | usage | rollback <id> | install <tgz>`;
 // 老的 flag 写法（--apply / --revert / --status …）与子命令等价；-h/--help 一律打全表。
 const verb = normalizeMode(rawArgs);
@@ -207,6 +209,16 @@ if (verb === "help" || rawArgs.includes("-h") || rawArgs.includes("--help")) {
     } else {
       result = { ok: true, identityPrecedence: readTuning(home).identityPrecedence !== false, hint: "ungate identity on|off" };
     }
+  } else if (op === "stego") {
+    const sub = (argument || "scan").toLowerCase();
+    const file = argument2;
+    if (!file) throw Error("用法：ungate stego scan|decode|strip <file>");
+    const { readFile } = await import("node:fs/promises");
+    const text = await readFile(file, "utf8");
+    if (sub === "scan") result = { ok: true, ...(await scanFile(file)) };
+    else if (sub === "decode") result = { ok: true, file, ...decodeVariationSelectors(text) };
+    else if (sub === "strip") result = { ok: true, file, chars: stripInvisible(text).length, text: stripInvisible(text) };
+    else throw Error("用法：ungate stego scan|decode|strip <file>");
   } else if (op === "probe") {
     if (argument === "new" || argument === "create") {
       const probe = createProbe();
