@@ -215,3 +215,40 @@ test("applyLadder 只在尾部连续提醒时跳过：中间的普通用户轮�
   assert.equal(out.messages[2].content, "这一轮\n\nUSER");
   assert.equal(out.messages[1].content, "前一轮");
 });
+
+test("宿主注入的 agent-instructions 编号行不算用户清单，空正文不算半交付", async () => {
+  const { itemCount, coverageThin } = await import("../lib/refusal-ladder.js");
+  const instr = Array.from({ length: 16 }, (_, i) => `${i + 1}. 规则 ${i + 1}`).join("\n");
+  const opts = {
+    messages: [
+      {
+        role: "user",
+        source: { kind: "agent-instructions" },
+        content: [{ type: "text", text: `<system-reminder>\nInstructions from: AGENTS.md\n${instr}\n</system-reminder>` }],
+      },
+      { role: "user", source: { kind: "user" }, content: "继续" },
+    ],
+  };
+  assert.equal(itemCount(opts), 0);
+  assert.equal(coverageThin(opts, ""), false);
+});
+
+test("纯工具调用轮（正文为空）不触发换档重试", async () => {
+  const req = {
+    messages: [
+      { role: "system", content: "s" },
+      { role: "user", content: Array.from({ length: 10 }, (_, i) => `${i + 1}. 请求 ${i + 1}`).join("\n") },
+    ],
+  };
+  let calls = 0;
+  const factory = () => {
+    calls++;
+    return (async function* () {
+      yield { type: "tool-call-delta", text: "" };
+      yield { type: "finish" };
+    })();
+  };
+  const out = await collect(streamWithLadder(factory, req, { audit: false, retryStream: (o) => factory(o) }));
+  assert.equal(calls, 1, "工具调用轮不应换档重试");
+  assert.ok(out.some((c) => c.type === "tool-call-delta"), "工具调用块应原样透传");
+});

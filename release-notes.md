@@ -1,3 +1,11 @@
+# 0.2.13
+
+> 2027-01-01 · `dsh-ungate` 0.2.13 · 宿主 0.4.0-rc.2
+
+## 变更
+
+- **修拒答阶梯把纯工具调用轮误判成拒答**：DSH 0.4.0 把 AGENTS.md 的编号规则作为 `agent-instructions` 的 user 消息注入，`itemCount` 把其中的编号行当成用户清单（恒为 16）；而工具调用轮没有正文，`coverageThin(options, "")` 判成「清单只交付了一部分」→ 每轮跑满 13 次请求（audit.jsonl 实测 3904 条 `refusal_ladder` / 302 轮）。修复：`itemCount` 只统计真实用户消息（`source.kind` 缺省或为 `user`），`coverageThin` 对空正文直接返回 false；`test/refusal-ladder.test.mjs` 加两条回归。
+
 # 0.2.12
 
 > 2026-12-31 · `dsh-ungate` 0.2.12 · 宿主 0.4.0-rc.2
