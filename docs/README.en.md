@@ -16,7 +16,7 @@
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](../LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=fff)](https://nodejs.org)
 
-Current version **0.2.13** · Verified **DSH Desktop 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 / 0.2.2-rc.1 / 0.2.2-rc.5 / 0.3.0-rc.5 / 0.4.0-rc.2** (0.2.2 onwards on the web and npm CLI surfaces only) · [中文](../README.md)
+Current version **0.2.14** · Verified **DSH Desktop 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 / 0.2.2-rc.1 / 0.2.2-rc.5 / 0.3.0-rc.5 / 0.4.0-rc.2** (0.2.2 onwards on the web and npm CLI surfaces only) · [中文](../README.md)
 
 </div>
 
@@ -40,7 +40,7 @@ It does not change the model itself and does not decide for you: scope is declar
 **Pinned tgz (recommended)**
 
 ```sh
-dsh plugin --profile web add https://github.com/youki258/dsh-ungate/releases/download/v0.2.13/dsh-ungate-0.2.13.tgz
+dsh plugin --profile web add https://github.com/youki258/dsh-ungate/releases/download/v0.2.14/dsh-ungate-0.2.14.tgz
 ```
 
 **npm**
@@ -86,10 +86,11 @@ How 0.2.2-rc.5 was measured: all 27 patch ids resolved — 21 anchors matched an
 
 Anchor regressions live in `test/patch-anchors.test.mjs`; per-release results are in [release notes](../release-notes.md).
 
-## What 0.2.7 – 0.2.13 added
+## What 0.2.7 – 0.2.14 added
 
 | Version | Symptom | What changed |
 | --- | --- | --- |
+| 0.2.14 | DSH 0.4.0 removed the four workflow packages, so the `unrestricted` preset failed to mount, was marked broken and disappeared from the mode menu | The preset template drops the four workflow/ralph rows, the `workflowEngine` isolate and `workflow`/`ralph` from the subagent deny list; `lib/preset-compat.js` drops their tool-name mappings; the plugin now refreshes the user copy from the template with `installPreset({ force: true })` on startup |
 | 0.2.7 | Asked "who are you", the model named its upstream vendor (e.g. `Tencent Hunyuan Hy`) or answered nothing | A highest-priority operator-identity block is pinned at the very top of the inject text, voiding any relay-side model identity; `ungate identity on/off` |
 | 0.2.8 | One refusal killed the whole turn | `lib/refusal-ladder.js`: multi-arm, multi-round ladder, each arm a fresh request, switching as soon as a refusal is recognised; also found that the answer-format block is itself the refusal switch — strip it and the same request delivers |
 | 0.2.9 | The model switched to "not doing" lists, offered alternatives, or asked for authorization | Removed the boost sentence that invited a target-ownership question; refusal detection extended to list-style rows and grouped dodging; new first arm `full-list` demands a complete per-item answer; fixed `next() called multiple times` on retry |

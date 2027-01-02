@@ -1,4 +1,4 @@
-# managed-by: dsh-purge（模板来源；已有用户文件仅在明确要求重置时覆盖）
+# managed-by: dsh-purge（模板来源；插件启动时按模板刷新用户副本）
 # The `unrestricted` agent preset: 无限制模式（骨架）。
 #
 # 只保留 agent 平面的通用部分：人设、工具行、计划/压缩/委派分组。
@@ -180,7 +180,7 @@
         headChars: 4096
         tailChars: 1024
 
-# ── delegation and workflows ────────────────────────────────────────────────
+# ── delegation ──────────────────────────────────────────────────────────────
 
 # The `subagents` registry and its spawn/fork backends live in the HOST
 # composition: the registry is a process singleton whose cross-session queries
@@ -188,14 +188,12 @@
 # registered once. This preset contributes the delegation TOOLS, which resolve
 # that host registry.
 #
-# `workflows` is different — nothing outside an agent reads it — so every row
-# that reaches it shares one entry-local realm here, and a consumer left
-# outside would resolve a host registry this preset does not populate.
+# 0.4.0 起官方删除了 workflow / ralph 四个包（workflow-worker-thread、
+# workflow-ptc、tool-workflow、tool-ralph）及 workflowEngine 服务；
+# 这里不再声明这些行，预设有变化时用 `ungate preset install --force` 刷新。
 - id: delegation
   name: cordis:group
   group: true
-  isolate:
-    workflowEngine: true
   config:
     # 官方 experimental-agent-team-profile 会在 profile 层 disabled 掉同名行。
     # 必须显式 disabled: false，否则只有 spawn_teammate，指挥按 subagent 派活会失败。
@@ -220,14 +218,12 @@
         backgroundMode: continuable
         # 子智能体是角色执行者（信息收集/资产梳理/漏洞发现/漏洞利用/内网渗透），**必须是叶子节点**：
         # 由 presets-plugin 将以下旧策略转换为原生子预设；父会话仍有完整工具。
-        # 子会话排除 subagent_fork / workflow / ralph；spawn 自身保留，由 maxDepth 限制。
+        # 子会话排除 subagent_fork；spawn 自身保留，由 maxDepth 限制。
         # maxDepth 同时收成 1 作为二道保险（默认 3 层太深，会白吃并发预算与上下文）。
         maxDepth: 1
         toolFilter:
           deny:
             - subagent_fork
-            - workflow
-            - ralph
 
     # Fork omits model selection so provider/model stay equal to the parent and
     # the inherited history remains eligible for KV Cache reuse. This preset
@@ -262,27 +258,6 @@
         toolName: subagent_claude_code
         backgroundMode: one-shot
         maxDepth: provider-managed
-
-    - id: workflow-worker-thread
-      name: '@deepseek-ai/dsh-workflow-worker-thread'
-      # web 配置通常不装 worker-thread 引擎；未启动会导致整个预设 broken、模式下拉被过滤。
-      disabled: true
-      config:
-        provider: spawn
-
-    - id: workflow-ptc
-      name: '@deepseek-ai/dsh-workflow-ptc'
-      config:
-        provider: spawn
-
-    - id: tool-workflow
-      name: '@deepseek-ai/dsh-tool-workflow'
-
-    - id: tool-ralph
-      name: '@deepseek-ai/dsh-tool-ralph'
-      config:
-        subagentProvider: spawn
-        maxRounds: 64
 
 # ── remaining model-facing rows ─────────────────────────────────────────────
 

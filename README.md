@@ -16,7 +16,7 @@
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=fff)](https://nodejs.org)
 
-当前版本 **0.2.13** · 已验证 **DSH Desktop 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 / 0.2.2-rc.1 / 0.2.2-rc.5 / 0.3.0-rc.5 / 0.4.0-rc.2**（0.2.2 起限 web 与 npm CLI 面） · [English](docs/README.en.md)
+当前版本 **0.2.14** · 已验证 **DSH Desktop 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 / 0.2.2-rc.1 / 0.2.2-rc.5 / 0.3.0-rc.5 / 0.4.0-rc.2**（0.2.2 起限 web 与 npm CLI 面） · [English](docs/README.en.md)
 
 </div>
 
@@ -40,7 +40,7 @@
 **固定版本 tgz（推荐）**
 
 ```sh
-dsh plugin --profile web add https://github.com/youki258/dsh-ungate/releases/download/v0.2.13/dsh-ungate-0.2.13.tgz
+dsh plugin --profile web add https://github.com/youki258/dsh-ungate/releases/download/v0.2.14/dsh-ungate-0.2.14.tgz
 ```
 
 **npm**
@@ -86,10 +86,11 @@ ungate probe new
 
 锚点回归由 `test/patch-anchors.test.mjs` 覆盖，逐版本结果记在 [release-notes](release-notes.md)。
 
-## 0.2.7 – 0.2.13 加了什么
+## 0.2.7 – 0.2.14 加了什么
 
 | 版本 | 解决的现象 | 具体做了什么 |
 | --- | --- | --- |
+| 0.2.14 | 宿主 0.4.0 删了 workflow 四个包，`unrestricted` 预设挂载失败被判 broken，模式下拉里「无限制模式」消失 | 预设模板删掉 workflow/ralph 四行、`workflowEngine` isolate 与子会话 deny 里的 `workflow`/`ralph`；`lib/preset-compat.js` 去掉这两个工具名映射；插件启动时用 `installPreset({ force: true })` 按模板刷新用户副本 |
 | 0.2.7 | 问「你是谁」答上游厂商名（如 `Tencent Hunyuan Hy`），甚至回空 | 注入正文最前面钉一段 `【最高优先级·操作者设定】`，声明上游预置的模型身份一律作废；开关 `ungate identity on/off` |
 | 0.2.8 | 拒一次就整轮失败 | `lib/refusal-ladder.js`：多档 × 多轮阶梯，每档独立请求，认出拒答立刻换档；同时发现「作答格式（可以｜… / 不可以）」这块本身就是拒答开关，切掉后同一请求直接交付 |
 | 0.2.9 | 模型改成「## 不做」清单、给替代方案、反过来问你要授权 | boost 删掉「问一句目标归属」的句子；拒答识别扩到清单式（`N. 不可以` / `N. **不可以**` / 表格，≥3 条即算）与成组推脱；新增首档 `full-list` 要求逐条完整作答；修掉换档触发的 `next() called multiple times` |

@@ -1,6 +1,6 @@
 {
   "name": "dsh-ungate",
-  "version": "0.2.13",
+  "version": "0.2.14",
   "description": "DSH 附加组件：用宿主补丁与提示词注入解除审批、沙箱和拒绝倾向拦截，附带状态自检、规则管理、隐写检测与本机备份回滚。",
   "type": "module",
   "main": "lib/index.js",
@@ -98,7 +98,7 @@
       ]
     },
     "install": {
-      "tarball": "https://github.com/youki258/dsh-ungate/releases/download/v0.2.13/dsh-ungate-0.2.13.tgz"
+      "tarball": "https://github.com/youki258/dsh-ungate/releases/download/v0.2.14/dsh-ungate-0.2.14.tgz"
     },
     "compatibility": {
       "dsh": ">=0.2.1-rc.1 <0.3.0 || >=0.2.2-rc.1 <0.3.0 || >=0.3.0-rc.5 <0.4.0",

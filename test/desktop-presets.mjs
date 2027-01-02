@@ -114,7 +114,7 @@ try {
       },
     });
     const agent = handle.agent;
-    for (const tool of ["subagent_fork", "workflow", "ralph"])
+    for (const tool of ["subagent_fork"])
       assert.equal(
         !!ctx.tools.get(tool, agent),
         id === "unrestricted",
@@ -185,8 +185,8 @@ try {
       originalFailureReproduced: true,
       states,
       realToolCatalogChecked: true,
-      parentDelegation: ["subagent_fork", "workflow", "ralph"],
-      childExcluded: ["subagent_fork", "workflow", "ralph"],
+      parentDelegation: ["subagent_fork"],
+      childExcluded: ["subagent_fork"],
       pluginReloadAndDispose: true,
       customSourceUnchanged: true,
       byteExactBackup: true,

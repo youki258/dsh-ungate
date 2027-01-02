@@ -1,3 +1,13 @@
+# 0.2.14
+
+> 2027-01-02 · `dsh-ungate` 0.2.14 · 宿主 0.4.0-rc.2
+
+## 变更
+
+- **修复「无限制模式」预设注册失败**：宿主 0.4.0-rc.2 删除了 workflow 四个包（`@deepseek-ai/dsh-workflow-worker-thread`、`dsh-workflow-ptc`、`dsh-tool-workflow`、`dsh-tool-ralph`）与 `workflowEngine` 服务，预设模板仍声明这些行，挂载失败导致整个预设被判 broken 并从模式下拉里消失。模板删除这四行、`workflowEngine` isolate 与 spawn 子会话 deny 里的 `workflow`/`ralph`；`lib/preset-compat.js` 去掉 workflow/ralph 的工具名映射；`test/preset-compat.test.mjs`、`test/desktop-presets.mjs` 同步。委托能力改由宿主自带的 agent-team 与 subagent 承担。
+- **插件启动时按模板刷新用户预设副本**：`lib/presets-plugin.js` 改为 `installPreset({ force: true })`，模板成为唯一事实来源，旧副本不会再因为引用已删除的包把预设拖成 broken；用户对 `$DSH_HOME/.agent-presets/unrestricted/` 的手改会被覆盖。
+- 真机验证（临时 `DSH_HOME` + 0.4.0-rc.2 宿主真实 boot）：`unrestricted` 与迁移出的子预设均注册成功、`broken` 为空；挂载后 `subagent`/`subagent_fork`/`skill`/`bash` 在列，子预设排除 `subagent_fork`。
+
 # 0.2.13
 
 > 2027-01-01 · `dsh-ungate` 0.2.13 · 宿主 0.4.0-rc.2

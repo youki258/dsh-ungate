@@ -47,12 +47,11 @@ test("legacy filters become child presets without dropping parent tools, setting
   );
   assert(
     !walk(child.plugins).some((row) =>
-      ["tool-subagent-fork", "tool-workflow", "tool-ralph"].includes(row.id),
+      row.id === "tool-subagent-fork",
     ),
   );
-  for (const id of ["tool-subagent-fork", "tool-workflow", "tool-ralph"])
-    assert(walk(parent.plugins).some((row) => row.id === id));
-  assert.deepEqual(policies[0].deny, ["subagent_fork", "workflow", "ralph"]);
+  assert(walk(parent.plugins).some((row) => row.id === "tool-subagent-fork"));
+  assert.deepEqual(policies[0].deny, ["subagent_fork"]);
   assert.deepEqual(
     migratePresetDefinition(parent),
     { definitions: [parent], policies: [] },
@@ -64,7 +63,7 @@ test("ambiguous or unrepresentable policies stop without broadening the child to
   for (const filter of [
     { allow: ["read"] },
     { deny: ["unknown_global_tool"] },
-    { deny: ["ralph", "ralph"] },
+    { deny: ["subagent_fork", "subagent_fork"] },
     null,
   ]) {
     const before = definition();
